@@ -5,5 +5,8 @@
   "type": "module",
   "scripts": {
     "add-order": "node src/add-order.js"
+  },
+  "dependencies": {
+    "@relaybraid/sdk": "https://relaybraid-oui20.vercel.app/downloads/relaybraid-1.0.0.tgz"
   }
 }
