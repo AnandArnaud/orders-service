@@ -1,5 +1,34 @@
-import { appendFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import { Relaybraid, RelaybraidError } from "@relaybraid/sdk";
+
+// A project .env key wins over a stale RELAYBRAID_API_KEY already in the environment.
+async function applyProjectEnv() {
+  let text;
+  try {
+    text = await readFile(new URL("../.env", import.meta.url), "utf8");
+  } catch (err) {
+    if (err && err.code === "ENOENT") return;
+    throw err;
+  }
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq < 1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    if (key !== "RELAYBRAID_API_KEY") continue;
+    let value = trimmed.slice(eq + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    if (value) process.env.RELAYBRAID_API_KEY = value;
+  }
+}
+
+await applyProjectEnv();
 
 const [customer, amount] = process.argv.slice(2);
 if (!customer || !amount) {
